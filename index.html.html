@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHAHEEN – A Smarter Way to Learn, Practice and Perform</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Georgia', 'Cambria', 'Times New Roman', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printable-certificate, #printable-certificate * { visibility: visible; }
+      #printable-certificate {
+        position: fixed;
+        inset: 0;
+        margin: 0;
+        padding: 40px;
+        border: 8px double #4f46e5;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <!-- 1. CLEAN LOGIN SCREEN (NO HINTS, NO CREDENTIALS, NO AUTHOR CREDITS) -->
+  <div id="login-screen" class="min-h-screen flex flex-col justify-center items-center p-4">
+    <button onclick="toggleTheme()" class="fixed top-5 right-5 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:scale-105 transition" title="Toggle Theme">
+      <i data-lucide="moon" class="w-5 h-5 dark:hidden text-slate-700"></i>
+      <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+    </button>
+
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-lg">
+          <i data-lucide="graduation-cap" class="w-9 h-9"></i>
+        </div>
+        <h1 class="text-3xl font-black tracking-tight bg-gradient-to-r from-indigo-600 to-emerald-500 bg-clip-text text-transparent">
+          SHAHEEN
+        </h1>
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+          A Smarter Way to Learn, Practice and Perform!
+        </p>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Roll Number, Phone Number, or Email</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 absolute left-3.5 top-3 text-slate-400"></i>
+            <input id="login-id" type="text" required placeholder="Enter Roll No, Phone, or Email"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 absolute left-3.5 top-3 text-slate-400"></i>
+            <input id="login-pass" type="password" required placeholder="Enter Password"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+        </div>
+
+        <div id="login-error" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-medium flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <span id="login-error-text"></span>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-700 hover:to-emerald-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          Sign In
+        </button>
+      </form>
+    </div>
+
+    <footer class="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
+      <strong>SHAHEEN</strong> Educational Platform
+    </footer>
+  </div>
+
+  <!-- 2. MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="hidden min-h-screen flex">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="p-5 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
+            <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h1 class="font-black text-lg leading-none bg-gradient-to-r from-indigo-600 to-emerald-500 bg-clip-text text-transparent">SHAHEEN</h1>
+            <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Learning Platform</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <nav id="sidebar-nav" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
+
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs space-y-0.5">
+          <p id="sidebar-user-name" class="font-bold truncate"></p>
+          <p id="sidebar-user-meta" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
+        </div>
+        <button onclick="handleLogout()" class="w-full py-2 rounded-xl border border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 text-xs font-semibold flex items-center justify-center gap-2 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Sticky Top Header -->
+      <header class="sticky top-0 z-20 px-4 sm:px-6 py-3.5 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 id="topbar-title" class="font-bold text-base sm:text-lg truncate">Dashboard</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+              <strong id="header-user-name" class="text-indigo-600 dark:text-indigo-400"></strong>
+              <span class="mx-1">•</span>
+              <span id="header-rollno" class="font-mono"></span>
+              <span id="header-role-badge" class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"></span>
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Toggle Dark/Light Mode">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          </button>
+          <button onclick="handleLogout()" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 text-xs font-semibold transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Logout
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Module Content -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6"></main>
+
+      <!-- Footer -->
+      <footer class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
+        <strong>SHAHEEN</strong> Educational Platform
+      </footer>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    // Persistent storage key for v6
+    const STORAGE_KEY = 'shaheen_app_v6_db';
+
+    // 6 IUB ADP Courses
+    const SUBJECTS = [
+      'Programming Fundamentals (COSC-1101)',
+      'Digital Logic Design',
+      'Functional English',
+      'Art & Humanities (UGE V 1.1)',
+      'Natural Sciences (UGE V 1.1)',
+      'Social Sciences (ADP 2026)'
+    ];
+
+    // Structured IUB Syllabus & Notes Hub
+    const IUB_SYLLABUS = [
+      {
+        id: 'pf',
+        code: 'COSC-1101',
+        credits: '3 Cr Hrs (2 Theory + 1 Lab)',
+        subject: 'Programming Fundamentals (COSC-1101)',
+        durationMinutes: 6,
+        summary: 'Structured programming in C++, problem solving, translators, memory, loops, functions, pointers, arrays, structures, and file handling.',
+        sections: [
+          {
+            label: 'Weeks 1–2',
+            title: 'Languages, Translators, Compilation & Errors',
+            explanation: 'Computer binary (0/1) samajhta hai; compiler/assembler high-level code (.cpp) ko object code mein badaltay hain, linker library files jor kar .exe banata hai, aur loader RAM mein load karta hai.',
+            types: ['Machine (1GL)', 'Assembly (2GL)', 'High-Level (3GL+)', 'Syntax Error', 'Logical Error', 'Run-Time Error'],
+            subtopics: ['Source vs Object Code', 'Assembler, Compiler & Interpreter', 'Preprocessing, Linking & Loading', 'IDE & Debugging']
+          },
+          {
+            label: 'Weeks 3–4',
+            title: 'Variables, Data Types, I/O & Operators',
+            explanation: 'Variables aur constants RAM mein data store kartay hain; cin/cout aur escape sequences I/O control kartay hain.',
+            types: ['int, float, double, char, bool', 'Arithmetic', 'Relational', 'Logical'],
+            subtopics: ['Memory Locations', 'Declaring Constants', 'Comments & Escape Sequences', 'Sequential Programs']
+          },
+          {
+            label: 'Weeks 5–7',
+            title: 'Branching & Iterative/Loop Structures',
+            explanation: 'if/else aur switch decisions ke liye hain; while, do-while, aur for loops repetition ke liye use hotay hain.',
+            types: ['if / else-if / nested', 'switch', 'while & do-while', 'for & nested loops'],
+            subtopics: ['break & continue', 'Sentinel & Counter Loops', 'Combined Branching + Loop']
+          },
+          {
+            label: 'Weeks 9–16',
+            title: 'Pointers, Arrays, Functions, Structures & Files',
+            explanation: 'Pointers address (&) aur dereference (*) sambhaltay hain; functions modular code, arrays search/sort, aur fstream file handling final syllabus ka hissa hain.',
+            types: ['Static vs Dynamic Memory', 'Pass by Value / Reference', 'Text & Binary Files'],
+            subtopics: ['Linear Search & Bubble Sort', 'Strings & Math Libraries', 'Array of Structures', 'Recursion']
+          }
+        ]
+      },
+      {
+        id: 'dld',
+        code: 'DLD',
+        credits: '3 Cr Hrs (2 Theory + 1 Lab)',
+        subject: 'Digital Logic Design',
+        durationMinutes: 6,
+        summary: 'Digital waveforms, number systems, gates, Boolean algebra, K-Maps, combinational & sequential circuits, flip-flops, counters, and shift registers.',
+        sections: [
+          {
+            label: 'Weeks 1–3',
+            title: 'Digital Signals, Number Systems & Gates',
+            explanation: 'Digital signals discrete (0/1) hotay hain. Binary, Octal, Decimal, Hexadecimal conversions aur BCD ke baad logic gates circuits banatay hain.',
+            types: ['AND, OR, NOT', 'NAND & NOR (Universal)', 'XOR & X-NOR', 'Binary / Octal / Hex / BCD'],
+            subtopics: ['Analog vs Digital Waveforms', 'Logic Levels', 'Number System Inter-Conversions']
+          },
+          {
+            label: 'Weeks 4–7',
+            title: 'Boolean Algebra & Karnaugh Map (K-Map)',
+            explanation: 'Boolean laws aur De Morgan theorems expression simplify kartay hain; SOP aur 2–4 variable K-Maps minimization ke liye use hotay hain.',
+            types: ['SOP Standard Form', '2–3 Variable K-Map', '4-Variable K-Map', 'Don’t-Care Conditions'],
+            subtopics: ['Algebraic Simplification', 'De Morgan Theorems', 'Circuit Minimization']
+          },
+          {
+            label: 'Weeks 9–11',
+            title: 'Combinational Logic Circuits',
+            explanation: 'Adders, comparators, encoders, decoders, code converters, aur MUX/DEMUX output sirf current inputs par depend kartay hain.',
+            types: ['Half, Full & Parallel Adders', 'Comparators', 'Encoders & Decoders', 'MUX / DEMUX'],
+            subtopics: ['Universal Gate Realization', 'Parity Generators & Checkers']
+          },
+          {
+            label: 'Weeks 12–16',
+            title: 'Sequential Circuits: Flip-Flops, Counters & Registers',
+            explanation: 'Latches aur flip-flops memory rakhtay hain; counters counting/frequency division aur shift registers serial/parallel transfer kartay hain.',
+            types: ['SR, JK, D Flip-Flops', 'Async & Sync Counters', 'SISO / SIPO / Ring / Johnson'],
+            subtopics: ['Preset & Clear Inputs', 'Up/Down & Decade Counters', 'Memory & Architecture']
+          }
+        ]
+      },
+      {
+        id: 'fe',
+        code: 'ENGL-GE',
+        credits: 'General Education',
+        subject: 'Functional English',
+        durationMinutes: 5,
+        summary: 'Foundations of functional English, comprehension and analysis, and effective academic/professional communication.',
+        sections: [
+          {
+            label: 'Section 1',
+            title: 'Foundations of Functional English',
+            explanation: 'Vocabulary, idioms, subject-verb agreement, tenses, word formation, aur pronunciation strong English ki buniyad hain.',
+            types: ['Simple, Compound & Complex', 'Affixation, Compounding & Clipping'],
+            subtopics: ['Synonyms, Antonyms & Idioms', 'Fragments, Run-Ons & Articles', 'Sound Production']
+          },
+          {
+            label: 'Section 2',
+            title: 'Comprehension and Analysis',
+            explanation: 'Passage ka maqsad, audience, tone aur bias samajhna zaroori hai; skimming, scanning, aur SQ4R reading improve kartay hain.',
+            types: ['Skimming & Scanning', 'SQ4R Strategy', 'Active Listening'],
+            subtopics: ['Contextual Interpretation', 'Assumptions & Inferences', 'Listening Barriers']
+          },
+          {
+            label: 'Section 3',
+            title: 'Effective Communication',
+            explanation: 'Clarity, coherence, conciseness, correctness aur structured formatting se documents effective bantay hain.',
+            types: ['7Cs Principles', 'Structured Formatting'],
+            subtopics: ['Intro, Body & Conclusion', 'Audience & Context']
+          }
+        ]
+      },
+      {
+        id: 'ah',
+        code: 'UGE-AH',
+        credits: '2 Cr Hrs (UGE V 1.1)',
+        subject: 'Art & Humanities (UGE V 1.1)',
+        durationMinutes: 5,
+        summary: 'Philosophy, history of arts and culture, linguistics, literature and identity, and media and communication.',
+        sections: [
+          {
+            label: '1. Introduction to Philosophy',
+            title: 'Philosophy, Ethics, Aesthetics & Logic',
+            explanation: 'Falsafa zindagi, ilm aur aqdar ko samajhta hai; metaphysics, epistemology, axiology, aur logic iski buniyad hain.',
+            types: ['Metaphysics, Axiology & Epistemology', 'Deductive & Inductive Logic'],
+            subtopics: ['Ethics & Aesthetics', 'Informal Fallacies', 'Philosophy in Politics & Media']
+          },
+          {
+            label: '2. History of Arts and Culture',
+            title: 'Elements of Art, Civilizations & Pakistan Heritage',
+            explanation: 'Line, color, shape, texture aur balance art ke elements hain; ancient, Islamic, aur Pakistani traditions heritage dikhatay hain.',
+            types: ['Ancient Civilizations', 'Western Art Movements', 'Islamic & Pakistani Art'],
+            subtopics: ['Elements of Visual Art', 'Post-WWII Abstract Shift', 'Mughal to Contemporary']
+          },
+          {
+            label: '3–5. Linguistics, Literature & Media',
+            title: 'Language Studies, Literature & Media Ethics',
+            explanation: 'Zuban ki tareekh, Urdu adab ki tehreekein, Iqbal, aur media laws/fact-checking zimmedar communication sikhate hain.',
+            types: ['Structuralism & Functionalism', 'Poetry, Fiction & Non-Fiction', 'Broadcast & Digital Media'],
+            subtopics: ['Languages of Pakistan', 'Aligarh & Progressive Movements', 'Censorship & Fact-Checking']
+          }
+        ]
+      },
+      {
+        id: 'ns',
+        code: 'UGE-NS',
+        credits: '3 Cr Hrs (UGE V 1.1)',
+        subject: 'Natural Sciences (UGE V 1.1)',
+        durationMinutes: 6,
+        summary: 'Introduction to natural sciences, physics and astronomy, chemistry, biology, geosciences, and practical lab work.',
+        sections: [
+          {
+            label: '1–2. Intro, Physics & Astronomy',
+            title: 'Scientific Method, Mechanics, Waves & Optics',
+            explanation: 'Observation aur experimentation se science chalti hai; Newton laws, energy, waves, lenses, aur planetary motion physics mein aatay hain.',
+            types: ['Mechanics & Conservation', 'Waves, Sound & Optics', 'Electricity & Astronomy'],
+            subtopics: ['SI Units & Dimensions', 'Snell’s Law & Faraday’s Law', 'Eclipses & Orbits']
+          },
+          {
+            label: '3–4. Chemistry & Biology',
+            title: 'Matter, Reactions, Cell, Genetics & Ecology',
+            explanation: 'Atoms, periodic table, reactions aur polymers chemistry hain; cell, genetics, evolution, aur immunity/vaccines biology hain.',
+            types: ['Endothermic & Exothermic', 'Polymers & Nanomaterials', 'Cell, Genetics & Ecology'],
+            subtopics: ['Acids, Bases & Safety', 'Organ Systems', 'Microbes & Vaccines']
+          },
+          {
+            label: '5. Geosciences & Practicals',
+            title: 'Earth, Climate, GIS & Lab Measurements',
+            explanation: 'Rocks, climate change, GIS, aur hazards geosciences mein aatay hain; vernier calipers, pendulum, aur microscopy lab work ka hissa hain.',
+            types: ['Rocks, Soil & GIS', 'Climate & Hazards', 'Lab Measurements'],
+            subtopics: ['Vernier Calipers & Screw Gauge', 'Simple Pendulum & Refraction', 'Flora/Fauna Survey']
+          }
+        ]
+      },
+      {
+        id: 'ss',
+        code: 'SOC-ADP',
+        credits: 'Compulsory (2026)',
+        subject: 'Social Sciences (ADP 2026)',
+        durationMinutes: 5,
+        summary: 'Fundamentals of social sciences, theoretical perspectives, social inquiry, culture, institutions, and social problems.',
+        sections: [
+          {
+            label: 'Chapters 1–3',
+            title: 'Fundamentals, Perspectives & Social Inquiry',
+            explanation: 'Samaji uloom muashray ka mutalea kartay hain; functionalism, interactionism, aur conflict theory ke zariye research hoti hai.',
+            types: ['Structural Functionalism', 'Symbolic Interactionism', 'Conflict Theory'],
+            subtopics: ['Scope & Evolution', 'Inductive & Deductive Logic', 'Research Ethics']
+          },
+          {
+            label: 'Chapters 4–5',
+            title: 'Society, Culture, Cohesion & Inclusivity',
+            explanation: 'Culture norms aur stratification banata hai; social justice, minorities, gender development, aur civic engagement cohesion barhatay hain.',
+            types: ['Culture & Stratification', 'Social Justice', 'Civic Engagement'],
+            subtopics: ['Evolution of Society', 'Role of Minorities', 'Electoral Process']
+          },
+          {
+            label: 'Chapters 6–7',
+            title: 'Social Institutions & Social Problems',
+            explanation: 'Family, education, religion, economy, aur state idaray hain; urbanization, inflation, climate change, aur extremism bari chunautiyan hain.',
+            types: ['Family, Education & Economy', 'State & Institutions', 'Socio-Economic Issues'],
+            subtopics: ['Urbanization & Migration', 'Poverty & Unemployment', 'Countering Extremism']
+          }
+        ]
+      }
+    ];
+
+    // Pre-loaded Teacher/Admin + all 42 Students
+    const INITIAL_ACCOUNTS = [
+      {
+        id: 'teacher-admin',
+        name: 'Muhammad Hamid Ashraf',
+        rollNo: 'AD-26013',
+        altId: 'admin',
+        phone: '03082095154',
+        email: 'hamidshaheen09@gmail.com',
+        program: 'ADP Computer Science',
+        semester: 'Semester 1',
+        password: 'admin123',
+        role: 'teacher'
+      },
+      { id: 'stu-01', name: 'Muhammad Hammad', rollNo: 'AD-26011', phone: '03242779514', email: 'hammad86700@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen26011', role: 'student' },
+      { id: 'stu-02', name: 'Shaheen Ali', rollNo: 'AD-25041', phone: '03220709678', email: 'shaheenofficial669@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25041', role: 'student' },
+      { id: 'stu-03', name: 'Abdul Rehman', rollNo: 'AD-25031', phone: '03289989747', email: 'abdulrehman748810@gmail.com', program: 'ADP English', semester: 'Semester 1', password: 'shaheen25031', role: 'student' },
+      { id: 'stu-04', name: 'KHIZRA SHAFIQ', rollNo: 'AD-26024', phone: '03236942479', email: 'khizrashafiq28@gmail.com', program: 'ADP English', semester: 'Semester 1', password: 'shaheen26024', role: 'student' },
+      { id: 'stu-05', name: 'Shehzad Ahmed', rollNo: 'AD-26004', phone: '03046777874', email: 'shahzadjarrha32@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen26004', role: 'student' },
+      { id: 'stu-06', name: 'Amina Islam', rollNo: 'AD-25012', phone: '03223577601', email: 'islamumerislam08@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25012', role: 'student' },
+      { id: 'stu-07', name: 'MARYAM SHAFIQ', rollNo: 'AD-26033', phone: '03073690905', email: 'ahadshafique5544@gmail.com', program: 'ADP English', semester: 'Semester 1', password: 'shaheen26033', role: 'student' },
+      { id: 'stu-08', name: 'Laraib Farooq', rollNo: 'AD-25035', phone: '03251209866', email: 'hf5261570@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25035', role: 'student' },
+      { id: 'stu-09', name: 'SANA BIBI', rollNo: 'AD-26023', phone: '03705278338', email: 'sanaafzal9875@gmail.com', program: 'ADP English', semester: 'Semester 1', password: 'shaheen26023', role: 'student' },
+      { id: 'stu-10', name: 'Hifsa Akram', rollNo: 'AD-25052', phone: '03706904039', email: 'hifzaakram889@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25052', role: 'student' },
+      { id: 'stu-11', name: 'Nida Naveed', rollNo: 'AD-26009', phone: '03036134019', email: 'nidanaveed890@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen26009', role: 'student' },
+      { id: 'stu-12', name: 'Maria Rizwan', rollNo: 'AD-26002', phone: '03214084270', email: 'mariamug36@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen26002', role: 'student' },
+      { id: 'stu-13', name: 'Farhan Maqbool', rollNo: 'AD-25044', phone: '03247857655', email: 'ranafarhan1473@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25044', role: 'student' },
+      { id: 'stu-14', name: 'Raja Ahmar Gull', rollNo: 'AD-25036', phone: '03131622332', email: 'rajaahmar06@gmail.com', program: 'ADP English', semester: 'Semester 1', password: 'shaheen25036', role: 'student' },
+      { id: 'stu-15', name: 'Fatima Nadeem Ashraf', rollNo: 'AD-26001', phone: '03136748889', email: 'hamzamughal22778899@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen26001', role: 'student' },
+      { id: 'stu-16', name: 'MUHAMMAD USMAN', rollNo: 'AD-26012', phone: '03264874994', email: 'usman63997@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen26012', role: 'student' },
+      { id: 'stu-17', name: 'Amna Kanwal', rollNo: 'AD-25034', phone: '03136108044', email: 'amnakanwal99p@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25034', role: 'student' },
+      { id: 'stu-18', name: 'Fiza Jabbar', rollNo: 'AD-26026', phone: '03158453384', email: 'mrsbabar361@gmail.com', program: 'ADP English', semester: 'Semester 1', password: 'shaheen26026', role: 'student' },
+      { id: 'stu-19', name: 'Muhammad Rehman', rollNo: 'AD-26007', phone: '03283276823', email: 'mabdulmani331@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen26007', role: 'student' },
+      { id: 'stu-20', name: 'Muhammad Shomail Shafique', rollNo: 'AD-25026', phone: '03261138036', email: 'starsg424@gmail.com', program: 'ADP CS', semester: 'Semester 3', password: 'shaheen25026', role: 'student' },
+      { id: 'stu-21', name: 'Junaid Ahmad', rollNo: 'AD-25010', phone: '03146772479', email: 'junaiid979@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25010', role: 'student' },
+      { id: 'stu-22', name: 'Tayyeba Qasim', rollNo: 'AD-25053', phone: '03288266056', email: 'tayyebaqasim921@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25053', role: 'student' },
+      { id: 'stu-23', name: 'Talha imran', rollNo: 'AD-25037', phone: '03127844803', email: 'talha1600452@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25037', role: 'student' },
+      { id: 'stu-24', name: 'Nadir Hussain', rollNo: 'AD-26016', phone: '03113961911', email: 'na5006291@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen26016', role: 'student' },
+      { id: 'stu-25', name: 'KHADIJA KALEEM', rollNo: 'AD-26019', phone: '03057010915', email: 'Sohail65977@gmail.com', program: 'ADP English', semester: 'Semester 1', password: 'shaheen26019', role: 'student' },
+      { id: 'stu-26', name: 'Rimsha Iftikhar', rollNo: 'AD-25027', phone: '03087475292', email: 'ij971599@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25027', role: 'student' },
+      { id: 'stu-27', name: 'Noor Fatima', rollNo: 'AD-25042', phone: '03221704833', email: 'noormaqsood098@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25042', role: 'student' },
+      { id: 'stu-28', name: 'Muqadas sadiq', rollNo: 'AD-25019', phone: '03167805556', email: 'mjbrb786@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25019', role: 'student' },
+      { id: 'stu-29', name: 'Muhammad Arham', rollNo: 'AD-26018', phone: '03058645220', email: 'arhamimtiaz220@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen26018', role: 'student' },
+      { id: 'stu-30', name: 'Areeba Azam', rollNo: 'AD-25018', phone: '03017613597', email: 'mazammazamali9@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25018', role: 'student' },
+      { id: 'stu-31', name: 'Ifra Hussain', rollNo: 'AD-25002', phone: '03339509547', email: 'noor.jahanzaib7077@gmail.com', program: 'ADP English', semester: 'Semester 1', password: 'shaheen25002', role: 'student' },
+      { id: 'stu-32', name: 'Muhammad Hamid Ashraf', rollNo: 'AD-26013', phone: '03082095154', email: 'hamidshaheen09@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen26013', role: 'student' },
+      { id: 'stu-33', name: 'SHAYAN ALI', rollNo: 'AD-26025', phone: '03010396655', email: 'shayanalisajjadhussain@gmail.com', program: 'ADP English', semester: 'Semester 1', password: 'shaheen26025', role: 'student' },
+      { id: 'stu-34', name: 'Alishba zulfiqar', rollNo: 'AD-25043', phone: '03249359717', email: 'zubabfatima29@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25043', role: 'student' },
+      { id: 'stu-35', name: 'Zainab Bukhari', rollNo: 'AD-26020', phone: '03370795701', email: 'zs5334057@gmail.com', program: 'ADP English', semester: 'Semester 1', password: 'shaheen26020', role: 'student' },
+      { id: 'stu-36', name: 'Abeeha Akmal', rollNo: 'AD-26027', phone: '03013252641', email: 'hussain.verse20@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen26027', role: 'student' },
+      { id: 'stu-37', name: 'Alisha Akmal', rollNo: 'AD-26028', phone: '03013252641', email: 'pubgplayz.926@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen26028', role: 'student' },
+      { id: 'stu-38', name: 'Ahmed', rollNo: 'AD-25011', phone: '03221705492', email: 'jamahmedshahzadlaar@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25011', role: 'student' },
+      { id: 'stu-39', name: 'Izza bibi', rollNo: 'AD-26009', phone: '03075099714', email: 'umerkhan1198866@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen26009', role: 'student' },
+      { id: 'stu-40', name: 'Mahreen Ashfaq', rollNo: 'AD-25046', phone: '03283258641', email: 'faizanduo4@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25046', role: 'student' },
+      { id: 'stu-41', name: 'Amna Arshad', rollNo: 'AD-25005', phone: '03294840780', email: 'Sajidarshad148@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25005', role: 'student' },
+      { id: 'stu-42', name: 'Umme ruman', rollNo: 'AD-25015', phone: '03087459174', email: 'mayaali5961@gmail.com', program: 'ADP CS', semester: 'Semester 1', password: 'shaheen25015', role: 'student' }
+    ];
+
+    const DEFAULT_STATE = {
+      accounts: INITIAL_ACCOUNTS,
+      questions: [
+        {
+          id: 'q1',
+          subject: 'Programming Fundamentals (COSC-1101)',
+          question: 'Which language does a computer CPU understand directly without any translator?',
+          options: ['C++', 'Python', 'Machine Language (0 and 1)', 'Assembly Language'],
+          correctIndex: 2,
+          explanation: 'Machine language is already in binary (0 and 1), so no translator is needed.'
+        },
+        {
+          id: 'q2',
+          subject: 'Programming Fundamentals (COSC-1101)',
+          question: 'Which translator converts the entire high-level source code into machine code all at once?',
+          options: ['Assembler', 'Compiler', 'Interpreter', 'Loader'],
+          correctIndex: 1,
+          explanation: 'A compiler translates the full source program at once and lists all syntax errors together.'
+        },
+        {
+          id: 'q3',
+          subject: 'Digital Logic Design',
+          question: 'Which logic gate outputs HIGH (1) only when all of its inputs are HIGH (1)?',
+          options: ['OR Gate', 'AND Gate', 'XOR Gate', 'NAND Gate'],
+          correctIndex: 1,
+          explanation: 'An AND gate performs logical conjunction; output is 1 only if all inputs are 1.'
+        },
+        {
+          id: 'q4',
+          subject: 'Digital Logic Design',
+          question: "Which theorem states that (A + B)' = A' · B'?",
+          options: ["Shannon's Theorem", "De Morgan's Theorem", 'Consensus Theorem', 'Duality Principle'],
+          correctIndex: 1,
+          explanation: "De Morgan's first theorem states the complement of a sum equals the product of complements."
+        },
+        {
+          id: 'q5',
+          subject: 'Functional English',
+          question: 'Choose the sentence with the correct subject-verb agreement:',
+          options: [
+            'Neither the teacher nor the students was present.',
+            'Neither the teacher nor the students were present.',
+            'Either of the answers are correct.',
+            'Each of the books are interesting.'
+          ],
+          correctIndex: 1,
+          explanation: 'With "neither...nor", the verb agrees with the nearest subject ("students" is plural → "were").'
+        },
+        {
+          id: 'q6',
+          subject: 'Art & Humanities (UGE V 1.1)',
+          question: 'Which branch of philosophy studies the nature, origin, and limits of human knowledge?',
+          options: ['Epistemology', 'Metaphysics', 'Aesthetics', 'Acoustics'],
+          correctIndex: 0,
+          explanation: 'Epistemology focuses on knowledge and justification.'
+        },
+        {
+          id: 'q7',
+          subject: 'Natural Sciences (UGE V 1.1)',
+          question: 'Which organelle is known as the powerhouse of the cell?',
+          options: ['Nucleus', 'Ribosome', 'Mitochondria', 'Golgi Apparatus'],
+          correctIndex: 2,
+          explanation: "Mitochondria generate most of the cell's supply of ATP."
+        },
+        {
+          id: 'q8',
+          subject: 'Social Sciences (ADP 2026)',
+          question: 'Which reasoning builds general theories from specific empirical observations in social inquiry?',
+          options: ['Inductive Logic', 'Compilation', 'Linking', 'Caching'],
+          correctIndex: 0,
+          explanation: 'Inductive logic moves from specific observations to broader generalizations.'
+        }
+      ],
+      exams: [
+        { id: 'ex-pf', title: 'Programming Fundamentals (COSC-1101) Test', subject: 'Programming Fundamentals (COSC-1101)', durationMinutes: 6, description: 'Weeks 1–16: languages, translators, errors, loops, pointers & files.' },
+        { id: 'ex-dld', title: 'Digital Logic Design Midterm', subject: 'Digital Logic Design', durationMinutes: 6, description: 'Gates, number systems, Boolean algebra, K-Maps & sequential circuits.' },
+        { id: 'ex-fe', title: 'Functional English Assessment', subject: 'Functional English', durationMinutes: 5, description: 'Foundations, comprehension strategies, and effective communication.' },
+        { id: 'ex-ah', title: 'Art & Humanities (UGE V 1.1) Test', subject: 'Art & Humanities (UGE V 1.1)', durationMinutes: 5, description: 'Philosophy, arts history, linguistics, literature, and media.' },
+        { id: 'ex-ns', title: 'Natural Sciences (UGE V 1.1) Test', subject: 'Natural Sciences (UGE V 1.1)', durationMinutes: 6, description: 'Scientific method, physics, chemistry, biology, and geosciences.' },
+        { id: 'ex-ss', title: 'Social Sciences Compulsory Test', subject: 'Social Sciences (ADP 2026)', durationMinutes: 5, description: 'Perspectives, social inquiry, culture, institutions, and social problems.' }
+      ],
+      results: [],
+      mistakes: [],
+      discussions: [
+        {
+          id: 'd1',
+          author: 'Muhammad Hammad',
+          role: 'student',
+          subject: 'Digital Logic Design',
+          title: 'Difference between Latch and Flip-Flop?',
+          content: 'Can someone explain level-triggered vs edge-triggered with a simple example?',
+          timestamp: '2 hours ago',
+          likes: 4,
+          replies: [
+            {
+              id: 'r1',
+              author: 'Muhammad Hamid Ashraf',
+              role: 'teacher',
+              content: 'A Latch is like an open window (level-triggered), while a Flip-Flop is like a camera shutter (edge-triggered).',
+              timestamp: '1 hour ago'
+            }
+          ]
+        }
+      ],
+      polls: [
+        {
+          id: 'p1',
+          question: 'Which course should we revise in our next live class session?',
+          options: [
+            { id: 'opt1', text: 'Programming Fundamentals (COSC-1101)', votes: 14 },
+            { id: 'opt2', text: 'Digital Logic Design', votes: 11 },
+            { id: 'opt3', text: 'Functional English', votes: 7 }
+          ],
+          votedBy: []
+        }
+      ]
+    };
+
+    // --- GLOBAL STATE ---
+    let db = loadState();
+    let currentUser = null;
+    let activeTab = 'dashboard';
+    let reportChartBar = null;
+    let reportChartDoughnut = null;
+
+    // Exam State
+    let activeExam = null;
+    let examQuestions = [];
+    let examIdx = 0;
+    let examAnswers = {};
+    let examTimeLeft = 0;
+    let examTimer = null;
+    let lastExamResult = null;
+
+    // Practice State
+    let practiceSession = null;
+    let practiceIdx = 0;
+    let practiceSelected = null;
+    let practiceScore = 0;
+    let practiceDone = false;
+
+    // Certificate & Teacher CRUD State
+    let selectedCert = null;
+    let editingStudentId = null;
+    let editingQuestionId = null;
+    let studentSearchQuery = '';
+    let syllabusSubjectFilter = 'All';
+    let syllabusSearchQuery = '';
+
+    // --- STORAGE & HELPERS ---
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.accounts) && parsed.accounts.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Error reading localStorage:', e);
+      }
+      const fresh = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+      return fresh;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        console.error('Error saving localStorage:', e);
+      }
+    }
+
+    function normalizePhone(phone) {
+      if (!phone) return '';
+      return String(phone).replace(/[^0-9]/g, '').replace(/^0+/, '');
+    }
+
+    function isTeacher(user) {
+      return user && user.role === 'teacher';
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-indigo-600' : 'bg-emerald-600';
+      el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all`;
+      el.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    // --- THEME ---
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('shaheen_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      if (activeTab === 'reports') renderCharts();
+    }
+    if (localStorage.getItem('shaheen_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+
+    // --- SIDEBAR ---
+    function toggleSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        ov.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        ov.classList.add('hidden');
+      }
+    }
+
+    // --- LOGIN LOGIC ---
+    function handleLogin(e) {
+      e.preventDefault();
+      const rawId = document.getElementById('login-id').value.trim();
+      const idLower = rawId.toLowerCase();
+      const idNormPhone = normalizePhone(rawId);
+      const passVal = document.getElementById('login-pass').value.trim();
+      const errBox = document.getElementById('login-error');
+      const errText = document.getElementById('login-error-text');
+
+      const found = db.accounts.find((acc) => {
+        if ((acc.password || '').trim() !== passVal) return false;
+        const matchAlt = acc.altId && acc.altId.toLowerCase() === idLower;
+        const matchRoll = acc.rollNo && acc.rollNo.trim().toLowerCase() === idLower;
+        const matchEmail = acc.email && acc.email.trim().toLowerCase() === idLower;
+        const matchPhone = idNormPhone.length >= 7 && normalizePhone(acc.phone) === idNormPhone;
+        return matchAlt || matchRoll || matchEmail || matchPhone;
+      });
+
+      if (!found) {
+        errText.textContent = 'Invalid credentials. Please check your Roll No / Phone / Email and Password.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      currentUser = found;
+      document.getElementById('login-id').value = '';
+      document.getElementById('login-pass').value = '';
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      activeTab = 'dashboard';
+      updateHeader();
+      renderNav();
+      renderContent();
+      showToast(`Welcome, ${found.name}!`);
+    }
+
+    function handleLogout() {
+      if (examTimer) clearInterval(examTimer);
+      currentUser = null;
+      activeExam = null;
+      lastExamResult = null;
+      practiceSession = null;
+      selectedCert = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      showToast('Logged out successfully.', 'info');
+    }
+
+    function updateHeader() {
+      if (!currentUser) return;
+      document.getElementById('sidebar-user-name').textContent = currentUser.name;
+      document.getElementById('sidebar-user-meta').textContent = `${currentUser.rollNo} • ${currentUser.program || 'ADP'}`;
+      document.getElementById('header-user-name').textContent = currentUser.name;
+      document.getElementById('header-rollno').textContent = currentUser.rollNo;
+      document.getElementById('header-role-badge').textContent = isTeacher(currentUser) ? 'Teacher / Admin' : 'Student';
+    }
+
+    // --- NAVIGATION ---
+    function getNavItems() {
+      const items = [
+        { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+        { id: 'syllabus', label: 'IUB Syllabus & Notes', icon: 'book-open-check', badge: IUB_SYLLABUS.length },
+        { id: 'exams', label: 'Online Examinations', icon: 'clipboard-list' },
+        { id: 'practice', label: 'Self-Practice Center', icon: 'book-open' },
+        { id: 'reports', label: 'Performance Reports', icon: 'bar-chart-3' },
+        { id: 'mistakes', label: 'Mistake Notebook', icon: 'book-marked', badge: getMyMistakes().length },
+        { id: 'certificates', label: 'Achievement Certificates', icon: 'award', badge: getMyResults().filter((r) => r.percentage >= 80).length },
+        { id: 'classroom', label: 'Classroom Interaction', icon: 'message-square' }
+      ];
+      if (isTeacher(currentUser)) {
+        items.push({ id: 'qbank', label: 'Question Bank', icon: 'database', badge: db.questions.length });
+        items.push({ id: 'students', label: 'Student Accounts', icon: 'users', badge: db.accounts.filter((a) => a.role === 'student').length });
+      }
+      return items;
+    }
+
+    function switchTab(tabId) {
+      if (examTimer && tabId !== 'exams') {
+        clearInterval(examTimer);
+        activeExam = null;
+      }
+      activeTab = tabId;
+      toggleSidebar(false);
+      renderNav();
+      renderContent();
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('sidebar-nav');
+      const items = getNavItems();
+      const cur = items.find((i) => i.id === activeTab);
+      if (cur) document.getElementById('topbar-title').textContent = cur.label;
+
+      nav.innerHTML = items.map((item) => {
+        const active = item.id === activeTab;
+        const cls = active
+          ? 'bg-indigo-600 text-white shadow-sm'
+          : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        const badge = item.badge > 0
+          ? `<span class="px-2 py-0.5 text-[11px] rounded-full font-semibold ${active ? 'bg-white/20 text-white' : 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'}">${item.badge}</span>`
+          : '';
+        return `
+          <button onclick="switchTab('${item.id}')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${cls}">
+            <span class="flex items-center gap-3">
+              <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+              <span class="truncate">${item.label}</span>
+            </span>
+            ${badge}
+          </button>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // --- DATA FILTERS ---
+    function getMyResults() {
+      if (!currentUser) return [];
+      if (isTeacher(currentUser)) return [...db.results].reverse();
+      return db.results.filter((r) => r.studentId === currentUser.id).reverse();
+    }
+
+    function getMyMistakes() {
+      if (!currentUser) return [];
+      return db.mistakes.filter((m) => m.studentId === currentUser.id);
+    }
+
+    function saveMistake(q, selectedIndex) {
+      const exists = db.mistakes.some((m) => m.studentId === currentUser.id && m.questionId === q.id);
+      if (!exists) {
+        db.mistakes.push({
+          id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          studentId: currentUser.id,
+          questionId: q.id,
+          subject: q.subject,
+          question: q.question,
+          options: q.options,
+          correctIndex: q.correctIndex,
+          selectedIndex,
+          explanation: q.explanation || '',
+          date: new Date().toISOString().split('T')[0]
+        });
+        saveState();
+      }
+    }
+
+    // --- RENDER ROUTER ---
+    function renderContent() {
+      const main = document.getElementById('main-content');
+      switch (activeTab) {
+        case 'dashboard': main.innerHTML = renderDashboard(); break;
+        case 'syllabus': main.innerHTML = renderSyllabus(); break;
+        case 'exams': main.innerHTML = renderExams(); break;
+        case 'practice': main.innerHTML = renderPractice(); break;
+        case 'reports':
+          main.innerHTML = renderReports();
+          setTimeout(renderCharts, 50);
+          break;
+        case 'mistakes': main.innerHTML = renderMistakes(); break;
+        case 'certificates': main.innerHTML = renderCertificates(); break;
+        case 'classroom': main.innerHTML = renderClassroom(); break;
+        case 'qbank': main.innerHTML = renderQBank(); break;
+        case 'students': main.innerHTML = renderStudents(); break;
+        default: main.innerHTML = renderDashboard();
+      }
+      lucide.createIcons();
+    }
+
+    // --- MODULE 1: DASHBOARD ---
+    function renderDashboard() {
+      const results = getMyResults();
+      const mistakes = getMyMistakes();
+      const certs = results.filter((r) => r.percentage >= 80);
+      const avg = results.length ? Math.round(results.reduce((a, b) => a + b.percentage, 0) / results.length) : 0;
+      const totalStudents = db.accounts.filter((a) => a.role === 'student').length;
+
+      return `
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-emerald-600 p-6 sm:p-8 text-white shadow-lg">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold font-mono">${escapeHtml(currentUser.rollNo)}</span>
+            <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold uppercase">${isTeacher(currentUser) ? 'Teacher / Admin' : 'Student'}</span>
+            <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">${escapeHtml(currentUser.program || 'ADP')}</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black">Welcome back, ${escapeHtml(currentUser.name)}!</h2>
+          <p class="mt-2 text-indigo-100 text-sm max-w-2xl">
+            ${isTeacher(currentUser)
+              ? 'Manage student accounts, update the 6-course question bank, review IUB syllabus notes, and monitor exam reports.'
+              : 'Explore all 6 IUB ADP courses, take timed exams, practice MCQs with instant explanations, track mistakes, and earn certificates.'}
+          </p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <button onclick="switchTab('syllabus')" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-semibold text-sm shadow-sm">IUB Syllabus &amp; Notes</button>
+            ${isTeacher(currentUser)
+              ? `<button onclick="switchTab('students')" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-white font-semibold text-sm shadow-sm">Manage Students (${totalStudents})</button>
+                 <button onclick="switchTab('qbank')" class="px-4 py-2.5 rounded-xl bg-slate-900/30 text-white font-semibold text-sm">Question Bank</button>`
+              : `<button onclick="switchTab('exams')" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-white font-semibold text-sm shadow-sm">Start Timed Exam</button>
+                 <button onclick="switchTab('practice')" class="px-4 py-2.5 rounded-xl bg-slate-900/30 text-white font-semibold text-sm">Self-Practice</button>`}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-2">
+              <span>${isTeacher(currentUser) ? 'Total Students' : 'Exams Taken'}</span>
+              <i data-lucide="users" class="w-4 h-4 text-indigo-500"></i>
+            </div>
+            <p class="text-3xl font-black">${isTeacher(currentUser) ? totalStudents : results.length}</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-2">
+              <span>Average Score</span>
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-500"></i>
+            </div>
+            <p class="text-3xl font-black">${avg}%</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-2">
+              <span>Mistakes Saved</span>
+              <i data-lucide="book-marked" class="w-4 h-4 text-rose-500"></i>
+            </div>
+            <p class="text-3xl font-black">${mistakes.length}</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-2">
+              <span>Certificates</span>
+              <i data-lucide="award" class="w-4 h-4 text-amber-500"></i>
+            </div>
+            <p class="text-3xl font-black">${certs.length}</p>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <h3 class="font-bold text-base">Recent Activity</h3>
+          ${results.length === 0
+            ? '<p class="text-sm text-slate-500">No exam attempts yet. Start an exam from Online Examinations or IUB Syllabus &amp; Notes.</p>'
+            : `<div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                  <thead class="text-xs uppercase border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                    <tr>
+                      ${isTeacher(currentUser) ? '<th class="py-2 px-2">Student</th>' : ''}
+                      <th class="py-2 px-2">Exam</th>
+                      <th class="py-2 px-2">Course</th>
+                      <th class="py-2 px-2">Date</th>
+                      <th class="py-2 px-2">Score</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                    ${results.slice(0, 5).map((r) => `
+                      <tr>
+                        ${isTeacher(currentUser) ? `<td class="py-2.5 px-2 font-semibold">${escapeHtml(r.studentName)}</td>` : ''}
+                        <td class="py-2.5 px-2">${escapeHtml(r.title)}</td>
+                        <td class="py-2.5 px-2 text-slate-500">${escapeHtml(r.subject)}</td>
+                        <td class="py-2.5 px-2 text-slate-500">${escapeHtml(r.date)}</td>
+                        <td class="py-2.5 px-2 font-bold text-indigo-600 dark:text-indigo-400">${r.percentage}%</td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>`}
+        </div>
+      `;
+    }
+
+    // --- IUB SYLLABUS & NOTES HUB ---
+    function launchSyllabusTest(subject, mode) {
+      const pool = db.questions.filter((q) => q.subject === subject);
+      if (pool.length === 0) {
+        showToast('No MCQs available for this course yet.', 'error');
+        return;
+      }
+      if (mode === 'practice') {
+        practiceSession = [...pool].sort(() => Math.random() - 0.5);
+        practiceIdx = 0;
+        practiceSelected = null;
+        practiceScore = 0;
+        practiceDone = false;
+        switchTab('practice');
+        showToast(`Started ${subject} practice MCQs.`);
+        return;
+      }
+      const exam = db.exams.find((e) => e.subject === subject) || {
+        id: 'ex-syn',
+        title: `${subject} Test`,
+        subject,
+        durationMinutes: 5
+      };
+      activeExam = exam;
+      examQuestions = pool;
+      examIdx = 0;
+      examAnswers = {};
+      examTimeLeft = exam.durationMinutes * 60;
+      lastExamResult = null;
+      if (examTimer) clearInterval(examTimer);
+      examTimer = setInterval(() => {
+        examTimeLeft--;
+        const timerEl = document.getElementById('exam-timer-display');
+        if (timerEl) timerEl.textContent = formatTime(examTimeLeft);
+        if (examTimeLeft <= 0) submitExam();
+      }, 1000);
+      switchTab('exams');
+      showToast(`Started timed exam for ${subject}.`);
+    }
+
+    function renderSyllabus() {
+      const q = syllabusSearchQuery.trim().toLowerCase();
+      const courses = IUB_SYLLABUS.filter((c) => {
+        if (syllabusSubjectFilter !== 'All' && c.subject !== syllabusSubjectFilter) return false;
+        if (!q) return true;
+        return JSON.stringify(c).toLowerCase().includes(q);
+      });
+
+      return `
+        <div class="space-y-6">
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-extrabold text-lg">IUB Affiliated ADP Syllabus &amp; Notes (6 Courses)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Weeks/chapters, subtopics, classifications, Roman Urdu + English explanations, and direct MCQ launchers.</p>
+              </div>
+              <div class="relative w-full sm:w-64">
+                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+                <input type="text" placeholder="Search topic, week, type..." value="${escapeHtml(syllabusSearchQuery)}"
+                  oninput="syllabusSearchQuery=this.value; renderContent();"
+                  class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="syllabusSubjectFilter='All'; renderContent();" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${syllabusSubjectFilter === 'All' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">All Courses</button>
+              ${SUBJECTS.map((s) => `
+                <button onclick="syllabusSubjectFilter='${escapeHtml(s)}'; renderContent();" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${syllabusSubjectFilter === s ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${escapeHtml(s)}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+            ${courses.map((course) => {
+              const count = db.questions.filter((item) => item.subject === course.subject).length;
+              return `
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
+                  <div class="space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">${escapeHtml(course.code)}</span>
+                          <span class="text-xs text-slate-500">${escapeHtml(course.credits)}</span>
+                        </div>
+                        <h4 class="font-extrabold text-base mt-1">${escapeHtml(course.subject)}</h4>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${count} MCQs</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(course.summary)}</p>
+
+                    <div class="space-y-2">
+                      ${course.sections.map((sec) => `
+                        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3" open>
+                          <summary class="cursor-pointer font-bold text-xs sm:text-sm">${escapeHtml(sec.label)} — ${escapeHtml(sec.title)}</summary>
+                          <div class="mt-2 space-y-2 text-xs">
+                            <p class="text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(sec.explanation)}</p>
+                            <div class="flex flex-wrap gap-1">
+                              ${sec.types.map((t) => `<span class="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-medium">${escapeHtml(t)}</span>`).join('')}
+                            </div>
+                            <p class="text-slate-500 dark:text-slate-400"><strong>Subtopics:</strong> ${sec.subtopics.map(escapeHtml).join(' • ')}</p>
+                          </div>
+                        </details>`).join('')}
+                    </div>
+                  </div>
+
+                  <div class="flex gap-2 pt-2">
+                    <button onclick="launchSyllabusTest('${escapeHtml(course.subject)}', 'practice')" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Subject Practice MCQs</button>
+                    <button onclick="launchSyllabusTest('${escapeHtml(course.subject)}', 'exam')" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Timed Exam</button>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    // --- MODULE 2: ONLINE EXAMINATIONS ---
+    function startExam(examId) {
+      const exam = db.exams.find((e) => e.id === examId);
+      const qList = db.questions.filter((q) => q.subject === exam.subject);
+      if (qList.length === 0) {
+        showToast('No questions available for this course.', 'error');
+        return;
+      }
+      activeExam = exam;
+      examQuestions = qList;
+      examIdx = 0;
+      examAnswers = {};
+      examTimeLeft = exam.durationMinutes * 60;
+      lastExamResult = null;
+      if (examTimer) clearInterval(examTimer);
+      examTimer = setInterval(() => {
+        examTimeLeft--;
+        const timerEl = document.getElementById('exam-timer-display');
+        if (timerEl) timerEl.textContent = formatTime(examTimeLeft);
+        if (examTimeLeft <= 0) submitExam();
+      }, 1000);
+      renderContent();
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function selectExamAnswer(qId, idx) {
+      examAnswers[qId] = idx;
+      renderContent();
+    }
+
+    function submitExam() {
+      if (examTimer) clearInterval(examTimer);
+      let correct = 0;
+      examQuestions.forEach((q) => {
+        const picked = examAnswers[q.id];
+        if (picked === q.correctIndex) correct++;
+        else saveMistake(q, picked !== undefined ? picked : -1);
+      });
+      const percentage = Math.round((correct / examQuestions.length) * 100);
+      const result = {
+        id: 'res-' + Date.now(),
+        studentId: currentUser.id,
+        studentName: currentUser.name,
+        rollNo: currentUser.rollNo,
+        title: activeExam.title,
+        subject: activeExam.subject,
+        score: correct,
+        total: examQuestions.length,
+        percentage,
+        date: new Date().toISOString().split('T')[0]
+      };
+      db.results.push(result);
+      saveState();
+      lastExamResult = result;
+      activeExam = null;
+      renderNav();
+      renderContent();
+      showToast(percentage >= 80 ? `Great job! ${percentage}% — Certificate unlocked!` : `Exam submitted! Score: ${percentage}%`, percentage >= 80 ? 'success' : 'info');
+    }
+
+    function renderExams() {
+      if (activeExam) {
+        const q = examQuestions[examIdx];
+        const picked = examAnswers[q.id];
+        return `
+          <div class="max-w-3xl mx-auto p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
+              <div>
+                <h3 class="font-bold text-lg">${escapeHtml(activeExam.title)}</h3>
+                <p class="text-xs text-slate-500">Question ${examIdx + 1} of ${examQuestions.length}</p>
+              </div>
+              <div class="px-3.5 py-1.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-mono font-bold text-sm flex items-center gap-1.5">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+                <span id="exam-timer-display">${formatTime(examTimeLeft)}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              ${examQuestions.map((item, i) => `
+                <button onclick="examIdx=${i}; renderContent();"
+                  class="w-8 h-8 rounded-lg text-xs font-bold border transition ${
+                    i === examIdx
+                      ? 'bg-indigo-600 border-indigo-600 text-white'
+                      : examAnswers[item.id] !== undefined
+                      ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-400'
+                      : 'border-slate-300 dark:border-slate-700'
+                  }">${i + 1}</button>`).join('')}
+            </div>
+
+            <p class="text-lg font-semibold">${escapeHtml(q.question)}</p>
+            <div class="space-y-2.5">
+              ${q.options.map((opt, idx) => `
+                <button onclick="selectExamAnswer('${q.id}', ${idx})"
+                  class="w-full p-3.5 rounded-xl border text-left text-sm font-medium flex items-center gap-3 transition ${
+                    picked === idx ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  }">
+                  <span class="font-bold">${String.fromCharCode(65 + idx)}.</span>
+                  <span>${escapeHtml(opt)}</span>
+                </button>`).join('')}
+            </div>
+
+            <div class="flex justify-between pt-4 border-t border-slate-200 dark:border-slate-800">
+              <button ${examIdx === 0 ? 'disabled' : ''} onclick="examIdx--; renderContent();" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium disabled:opacity-40">Previous</button>
+              ${examIdx < examQuestions.length - 1
+                ? `<button onclick="examIdx++; renderContent();" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Next</button>`
+                : `<button onclick="submitExam()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Submit Exam</button>`}
+            </div>
+          </div>`;
+      }
+
+      if (lastExamResult) {
+        return `
+          <div class="max-w-xl mx-auto p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md text-center space-y-4">
+            <i data-lucide="trophy" class="w-14 h-14 mx-auto text-amber-500"></i>
+            <h3 class="text-2xl font-extrabold">${escapeHtml(lastExamResult.title)}</h3>
+            <div class="text-5xl font-black text-indigo-600">${lastExamResult.percentage}%</div>
+            <p class="text-sm text-slate-500">${lastExamResult.score} / ${lastExamResult.total} Correct Answers</p>
+            <div class="flex justify-center gap-3 pt-2">
+              <button onclick="lastExamResult=null; renderContent();" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Back to Exams</button>
+              ${lastExamResult.percentage >= 80 ? `<button onclick="selectedCert=lastExamResult; switchTab('certificates');" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">View Certificate</button>` : ''}
+            </div>
+          </div>`;
+      }
+
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          ${db.exams.map((ex) => {
+            const cnt = db.questions.filter((q) => q.subject === ex.subject).length;
+            return `
+              <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div>
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">${escapeHtml(ex.subject)}</span>
+                  <h3 class="font-bold text-lg mt-3">${escapeHtml(ex.title)}</h3>
+                  <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5">${escapeHtml(ex.description)}</p>
+                  <div class="mt-4 flex items-center gap-4 text-xs text-slate-500">
+                    <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ${ex.durationMinutes} min</span>
+                    <span class="flex items-center gap-1"><i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i> ${cnt} MCQs</span>
+                  </div>
+                </div>
+                <button onclick="startExam('${ex.id}')" class="mt-5 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
+                  Start Timed Exam
+                </button>
+              </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    // --- MODULE 3: SELF-PRACTICE CENTER ---
+    function startPracticeSession() {
+      const sub = document.getElementById('practice-subject').value;
+      const pool = sub === 'All' ? db.questions : db.questions.filter((q) => q.subject === sub);
+      if (pool.length === 0) {
+        showToast('No questions found for this course.', 'error');
+        return;
+      }
+      practiceSession = [...pool].sort(() => Math.random() - 0.5);
+      practiceIdx = 0;
+      practiceSelected = null;
+      practiceScore = 0;
+      practiceDone = false;
+      renderContent();
+    }
+
+    function pickPracticeOption(idx) {
+      if (practiceSelected !== null) return;
+      practiceSelected = idx;
+      const q = practiceSession[practiceIdx];
+      if (idx === q.correctIndex) practiceScore++;
+      else {
+        saveMistake(q, idx);
+        showToast('Saved to Mistake Notebook!', 'info');
+        renderNav();
+      }
+      renderContent();
+    }
+
+    function renderPractice() {
+      if (!practiceSession) {
+        return `
+          <div class="max-w-2xl mx-auto p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 class="font-bold text-xl">Self-Practice Center</h3>
+            <p class="text-sm text-slate-500">Filter MCQs by course and practice with instant explanations.</p>
+            <select id="practice-subject" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+              <option value="All">All Courses</option>
+              ${SUBJECTS.map((s) => `<option value="${s}">${s}</option>`).join('')}
+            </select>
+            <button onclick="startPracticeSession()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">Start Practice</button>
+          </div>`;
+      }
+
+      if (practiceDone) {
+        return `
+          <div class="max-w-xl mx-auto p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-4">
+            <i data-lucide="check-circle-2" class="w-14 h-14 mx-auto text-emerald-500"></i>
+            <h3 class="text-2xl font-bold">Practice Complete!</h3>
+            <p class="text-lg">Score: <strong>${practiceScore} / ${practiceSession.length}</strong></p>
+            <button onclick="practiceSession=null; renderContent();" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Practice Again</button>
+          </div>`;
+      }
+
+      const q = practiceSession[practiceIdx];
+      return `
+        <div class="max-w-3xl mx-auto p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-indigo-500">${escapeHtml(q.subject)}</span>
+            <span>${practiceIdx + 1} / ${practiceSession.length}</span>
+          </div>
+          <p class="text-lg font-semibold">${escapeHtml(q.question)}</p>
+          <div class="space-y-2">
+            ${q.options.map((opt, idx) => {
+              let cls = 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800';
+              let icon = '';
+              if (practiceSelected !== null) {
+                if (idx === q.correctIndex) {
+                  cls = 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+                  icon = '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>';
+                } else if (idx === practiceSelected) {
+                  cls = 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300';
+                  icon = '<i data-lucide="x-circle" class="w-4 h-4 text-rose-500"></i>';
+                }
+              }
+              return `<button onclick="pickPracticeOption(${idx})" class="w-full p-3.5 rounded-xl border text-left text-sm flex justify-between items-center transition ${cls}">
+                <span><strong>${String.fromCharCode(65 + idx)}.</strong> ${escapeHtml(opt)}</span>${icon}
+              </button>`;
+            }).join('')}
+          </div>
+          ${practiceSelected !== null ? `<div class="p-3.5 rounded-xl bg-indigo-50 dark:bg-slate-800 text-xs"><strong>Explanation:</strong> ${escapeHtml(q.explanation)}</div>` : ''}
+          <div class="flex justify-between pt-2">
+            <button onclick="practiceSession=null; renderContent();" class="text-xs text-slate-500 hover:underline">Exit</button>
+            ${practiceSelected !== null ? `<button onclick="if(practiceIdx < practiceSession.length - 1){practiceIdx++; practiceSelected=null;}else{practiceDone=true;} renderContent();" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">${practiceIdx < practiceSession.length - 1 ? 'Next Question' : 'Finish'}</button>` : ''}
+          </div>
+        </div>`;
+    }
+
+    // --- MODULE 4: PERFORMANCE REPORTS (WITH CHART.JS) ---
+    function renderReports() {
+      const results = getMyResults();
+      return `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <h3 class="font-bold text-base mb-3">Course Accuracy (%)</h3>
+              <div class="h-64 relative"><canvas id="chart-bar"></canvas></div>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <h3 class="font-bold text-base mb-3">Pass vs Needs Review</h3>
+              <div class="h-64 relative"><canvas id="chart-doughnut"></canvas></div>
+            </div>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 class="font-bold text-lg">${isTeacher(currentUser) ? 'All Student Exam Results' : 'My Exam Performance History'}</h3>
+            ${results.length === 0
+              ? '<p class="text-sm text-slate-500">No exam results recorded yet.</p>'
+              : `<div class="overflow-x-auto">
+                  <table class="w-full text-sm text-left">
+                    <thead class="text-xs uppercase border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                      <tr>
+                        ${isTeacher(currentUser) ? '<th class="py-2.5 px-2">Student</th><th class="py-2.5 px-2">Roll No</th>' : ''}
+                        <th class="py-2.5 px-2">Exam</th>
+                        <th class="py-2.5 px-2">Course</th>
+                        <th class="py-2.5 px-2">Date</th>
+                        <th class="py-2.5 px-2">Score</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                      ${results.map((r) => `
+                        <tr>
+                          ${isTeacher(currentUser) ? `<td class="py-3 px-2 font-semibold">${escapeHtml(r.studentName)}</td><td class="py-3 px-2 text-xs text-slate-500 font-mono">${escapeHtml(r.rollNo || '-')}</td>` : ''}
+                          <td class="py-3 px-2">${escapeHtml(r.title)}</td>
+                          <td class="py-3 px-2">${escapeHtml(r.subject)}</td>
+                          <td class="py-3 px-2 text-slate-500">${escapeHtml(r.date)}</td>
+                          <td class="py-3 px-2 font-bold text-indigo-600 dark:text-indigo-400">${r.score}/${r.total} (${r.percentage}%)</td>
+                        </tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>`}
+          </div>
+        </div>`;
+    }
+
+    function renderCharts() {
+      const barEl = document.getElementById('chart-bar');
+      const douEl = document.getElementById('chart-doughnut');
+      if (!barEl || !douEl || typeof Chart === 'undefined') return;
+
+      if (reportChartBar) reportChartBar.destroy();
+      if (reportChartDoughnut) reportChartDoughnut.destroy();
+
+      const results = getMyResults();
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#334155';
+
+      const subAvgs = SUBJECTS.map((sub) => {
+        const subRes = results.filter((r) => r.subject === sub);
+        if (subRes.length === 0) return 0;
+        return Math.round(subRes.reduce((a, b) => a + b.percentage, 0) / subRes.length);
+      });
+
+      reportChartBar = new Chart(barEl, {
+        type: 'bar',
+        data: {
+          labels: ['PF', 'DLD', 'English', 'Arts', 'Science', 'Social Sci'],
+          datasets: [{
+            label: 'Avg Score (%)',
+            data: subAvgs,
+            backgroundColor: ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 100, ticks: { color: textColor } },
+            x: { ticks: { color: textColor } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      const passed = results.filter((r) => r.percentage >= 50).length;
+      const failed = results.filter((r) => r.percentage < 50).length;
+
+      reportChartDoughnut = new Chart(douEl, {
+        type: 'doughnut',
+        data: {
+          labels: ['Passed (50%+)', 'Needs Review'],
+          datasets: [{
+            data: results.length === 0 ? [1, 0] : [passed, failed],
+            backgroundColor: ['#10b981', '#f43f5e']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: textColor } } }
+        }
+      });
+    }
+
+    // --- MODULE 5: MISTAKE NOTEBOOK ---
+    function removeMistake(id) {
+      db.mistakes = db.mistakes.filter((m) => m.id !== id);
+      saveState();
+      renderNav();
+      renderContent();
+      showToast('Marked as learned!');
+    }
+
+    function renderMistakes() {
+      const list = getMyMistakes();
+      if (list.length === 0) {
+        return `
+          <div class="p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-2">
+            <i data-lucide="check-circle-2" class="w-12 h-12 mx-auto text-emerald-500"></i>
+            <h3 class="font-bold text-lg">Mistake Notebook is Empty!</h3>
+            <p class="text-sm text-slate-500">Any wrong answers from exams or practice will automatically appear here.</p>
+          </div>`;
+      }
+      return `
+        <div class="space-y-4">
+          ${list.map((m) => `
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-bold text-rose-500">${escapeHtml(m.subject)}</span>
+                <button onclick="removeMistake('${m.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Mark as Learned</button>
+              </div>
+              <p class="font-semibold text-sm">${escapeHtml(m.question)}</p>
+              <p class="text-xs text-emerald-600 dark:text-emerald-400"><strong>Correct Answer:</strong> ${escapeHtml(m.options[m.correctIndex])}</p>
+              <p class="text-xs text-slate-500"><strong>Explanation:</strong> ${escapeHtml(m.explanation)}</p>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    // --- MODULE 6: ACHIEVEMENT CERTIFICATES ---
+    function openCertificate(resId) {
+      selectedCert = db.results.find((r) => r.id === resId);
+      renderContent();
+    }
+
+    function renderCertificates() {
+      const certs = getMyResults().filter((r) => r.percentage >= 80);
+      return `
+        <div class="space-y-6">
+          ${selectedCert ? `
+            <div id="printable-certificate" class="p-8 rounded-2xl border-4 border-indigo-600 bg-white text-slate-900 shadow-xl text-center space-y-4">
+              <i data-lucide="award" class="w-16 h-16 mx-auto text-amber-500"></i>
+              <p class="text-xs uppercase tracking-[0.2em] font-bold text-indigo-600">Certificate of Achievement</p>
+              <p class="text-sm text-slate-500">This certifies that</p>
+              <h2 class="text-3xl sm:text-4xl font-black font-serif">${escapeHtml(selectedCert.studentName)}</h2>
+              <p class="text-xs font-semibold text-slate-600 font-mono">Roll No: ${escapeHtml(selectedCert.rollNo || currentUser.rollNo)}</p>
+              <p class="text-sm text-slate-600 max-w-lg mx-auto">
+                has successfully completed <strong>${escapeHtml(selectedCert.title)}</strong> (${escapeHtml(selectedCert.subject)}) with an outstanding score of
+                <strong class="text-emerald-600">${selectedCert.percentage}%</strong> on ${escapeHtml(selectedCert.date)}.
+              </p>
+              <div class="pt-4 border-t border-slate-200 max-w-md mx-auto text-xs text-slate-500">
+                <strong>SHAHEEN Educational Platform</strong>
+              </div>
+              <div class="flex justify-center gap-3 pt-2 print:hidden">
+                <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="printer" class="w-4 h-4"></i> Print Certificate
+                </button>
+                <button onclick="selectedCert=null; renderContent();" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Close</button>
+              </div>
+            </div>` : ''}
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${certs.length === 0
+              ? '<p class="col-span-full text-sm text-slate-500">Score 80% or higher in any exam to earn printable certificates.</p>'
+              : certs.map((c) => `
+                  <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+                    <i data-lucide="award" class="w-8 h-8 text-amber-500"></i>
+                    <h4 class="font-bold">${escapeHtml(c.title)}</h4>
+                    <p class="text-xs text-slate-500">${escapeHtml(c.studentName)} • ${c.percentage}% (${c.date})</p>
+                    <button onclick="openCertificate('${c.id}')" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Preview &amp; Print</button>
+                  </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    // --- MODULE 7: CLASSROOM INTERACTION ---
+    function addDiscussion(e) {
+      e.preventDefault();
+      const title = document.getElementById('qa-title').value.trim();
+      const sub = document.getElementById('qa-subject').value;
+      const content = document.getElementById('qa-content').value.trim();
+      if (!title || !content) return;
+      db.discussions.unshift({
+        id: 'd-' + Date.now(),
+        author: currentUser.name,
+        role: currentUser.role,
+        subject: sub,
+        title,
+        content,
+        timestamp: 'Just now',
+        likes: 0,
+        replies: []
+      });
+      saveState();
+      renderContent();
+      showToast('Question posted!');
+    }
+
+    function likeDiscussion(id) {
+      const d = db.discussions.find((x) => x.id === id);
+      if (d) { d.likes++; saveState(); renderContent(); }
+    }
+
+    function addReply(id) {
+      const input = document.getElementById('reply-' + id);
+      const text = input.value.trim();
+      if (!text) return;
+      const d = db.discussions.find((x) => x.id === id);
+      if (d) {
+        d.replies.push({ id: 'r-' + Date.now(), author: currentUser.name, role: currentUser.role, content: text, timestamp: 'Just now' });
+        saveState();
+        renderContent();
+      }
+    }
+
+    function votePoll(pollId, optId) {
+      const poll = db.polls.find((p) => p.id === pollId);
+      if (!poll) return;
+      if (poll.votedBy.includes(currentUser.id)) {
+        showToast('You already voted in this poll.', 'info');
+        return;
+      }
+      const opt = poll.options.find((o) => o.id === optId);
+      if (opt) { opt.votes++; poll.votedBy.push(currentUser.id); saveState(); renderContent(); showToast('Vote recorded!'); }
+    }
+
+    function renderClassroom() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 space-y-4">
+            <form onsubmit="addDiscussion(event)" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+              <h3 class="font-bold">Ask a Question</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input id="qa-title" required type="text" placeholder="Question title..." class="sm:col-span-2 p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                <select id="qa-subject" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+                  ${SUBJECTS.map((s) => `<option value="${s}">${s}</option>`).join('')}
+                </select>
+              </div>
+              <textarea id="qa-content" required rows="2" placeholder="Write your question..." class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"></textarea>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Post Question</button>
+            </form>
+            ${db.discussions.map((d) => `
+              <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                <div class="flex justify-between text-xs">
+                  <span class="font-bold">${escapeHtml(d.author)} <span class="text-indigo-500 capitalize">(${d.role})</span></span>
+                  <span class="text-slate-500">${escapeHtml(d.timestamp)}</span>
+                </div>
+                <h4 class="font-bold">${escapeHtml(d.title)}</h4>
+                <p class="text-sm text-slate-600 dark:text-slate-300">${escapeHtml(d.content)}</p>
+                <button onclick="likeDiscussion('${d.id}')" class="text-xs text-indigo-500 font-semibold flex items-center gap-1">
+                  <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i> ${d.likes}
+                </button>
+                <div class="space-y-1.5 pt-1">
+                  ${d.replies.map((r) => `<div class="pl-3 border-l-2 border-indigo-500/30 text-xs"><strong>${escapeHtml(r.author)}:</strong> ${escapeHtml(r.content)}</div>`).join('')}
+                </div>
+                <div class="flex gap-2 pt-1">
+                  <input id="reply-${d.id}" type="text" placeholder="Write a reply..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+                  <button onclick="addReply('${d.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Reply</button>
+                </div>
+              </div>`).join('')}
+          </div>
+          <div class="space-y-4">
+            ${db.polls.map((poll) => {
+              const total = poll.options.reduce((a, b) => a + b.votes, 0);
+              return `
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                  <div class="flex items-center gap-2 text-indigo-500 font-bold text-sm"><i data-lucide="bar-chart-2" class="w-4 h-4"></i> Classroom Poll</div>
+                  <p class="font-semibold text-sm">${escapeHtml(poll.question)}</p>
+                  <div class="space-y-2">
+                    ${poll.options.map((o) => {
+                      const pct = total ? Math.round((o.votes / total) * 100) : 0;
+                      return `<button onclick="votePoll('${poll.id}', '${o.id}')" class="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs text-left relative overflow-hidden">
+                        <div class="absolute inset-y-0 left-0 bg-indigo-500/15" style="width:${pct}%"></div>
+                        <div class="relative flex justify-between"><span>${escapeHtml(o.text)}</span><span class="font-bold">${pct}%</span></div>
+                      </button>`;
+                    }).join('')}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    // --- MODULE 8: QUESTION BANK MANAGEMENT (TEACHER CRUD) ---
+    function saveMCQ(e) {
+      e.preventDefault();
+      const subject = document.getElementById('qb-sub').value;
+      const question = document.getElementById('qb-q').value.trim();
+      const opt0 = document.getElementById('qb-o0').value.trim();
+      const opt1 = document.getElementById('qb-o1').value.trim();
+      const opt2 = document.getElementById('qb-o2').value.trim() || 'N/A';
+      const opt3 = document.getElementById('qb-o3').value.trim() || 'None';
+      const correctIndex = Number(document.getElementById('qb-ans').value);
+      const explanation = document.getElementById('qb-exp').value.trim() || 'No explanation provided.';
+
+      if (editingQuestionId) {
+        const q = db.questions.find((x) => x.id === editingQuestionId);
+        if (q) Object.assign(q, { subject, question, options: [opt0, opt1, opt2, opt3], correctIndex, explanation });
+        editingQuestionId = null;
+        showToast('MCQ updated!');
+      } else {
+        db.questions.push({ id: 'q-' + Date.now(), subject, question, options: [opt0, opt1, opt2, opt3], correctIndex, explanation });
+        showToast('MCQ added to Question Bank!');
+      }
+      saveState();
+      renderNav();
+      renderContent();
+    }
+
+    function editMCQ(id) {
+      editingQuestionId = id;
+      renderContent();
+    }
+
+    function deleteMCQ(id) {
+      db.questions = db.questions.filter((q) => q.id !== id);
+      saveState();
+      renderNav();
+      renderContent();
+      showToast('Question deleted.', 'info');
+    }
+
+    function renderQBank() {
+      const ed = editingQuestionId ? db.questions.find((q) => q.id === editingQuestionId) : null;
+      return `
+        <div class="space-y-6">
+          <form onsubmit="saveMCQ(event)" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+            <h3 class="font-bold flex items-center gap-2"><i data-lucide="database" class="w-4 h-4 text-emerald-500"></i> ${ed ? 'Edit MCQ' : 'Add New MCQ'}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <select id="qb-sub" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+                ${SUBJECTS.map((s) => `<option value="${s}" ${ed && ed.subject === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+              <input id="qb-q" required type="text" placeholder="Question statement..." value="${ed ? escapeHtml(ed.question) : ''}" class="sm:col-span-2 p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="qb-o0" required type="text" placeholder="Option A *" value="${ed ? escapeHtml(ed.options[0]) : ''}" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              <input id="qb-o1" required type="text" placeholder="Option B *" value="${ed ? escapeHtml(ed.options[1]) : ''}" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              <input id="qb-o2" type="text" placeholder="Option C" value="${ed ? escapeHtml(ed.options[2]) : ''}" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              <input id="qb-o3" type="text" placeholder="Option D" value="${ed ? escapeHtml(ed.options[3]) : ''}" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <select id="qb-ans" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+                ${[0,1,2,3].map((i) => `<option value="${i}" ${ed && ed.correctIndex === i ? 'selected' : ''}>Correct: Option ${String.fromCharCode(65+i)}</option>`).join('')}
+              </select>
+              <input id="qb-exp" type="text" placeholder="Explanation..." value="${ed ? escapeHtml(ed.explanation) : ''}" class="sm:col-span-2 p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+            <div class="flex gap-2">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">${ed ? 'Update MCQ' : 'Save MCQ'}</button>
+              ${ed ? `<button type="button" onclick="editingQuestionId=null; renderContent();" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm">Cancel</button>` : ''}
+            </div>
+          </form>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+            <h3 class="font-bold">Question Bank (${db.questions.length} MCQs)</h3>
+            <div class="space-y-2">
+              ${db.questions.map((q) => `
+                <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex justify-between items-start gap-3">
+                  <div>
+                    <span class="text-[11px] font-bold text-indigo-500">${escapeHtml(q.subject)}</span>
+                    <p class="text-sm font-semibold">${escapeHtml(q.question)}</p>
+                    <p class="text-xs text-slate-500">Correct: ${escapeHtml(q.options[q.correctIndex])}</p>
+                  </div>
+                  <div class="flex gap-1 shrink-0">
+                    <button onclick="editMCQ('${q.id}')" class="p-1.5 rounded-lg text-indigo-500 hover:bg-indigo-500/10" title="Edit"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                    <button onclick="deleteMCQ('${q.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // --- MODULE 9: STUDENT ACCOUNTS MANAGER (TEACHER CRUD) ---
+    function saveStudentAccount(e) {
+      e.preventDefault();
+      const name = document.getElementById('stu-name').value.trim();
+      const rollNo = document.getElementById('stu-roll').value.trim();
+      const phone = document.getElementById('stu-phone').value.trim();
+      const email = document.getElementById('stu-email').value.trim();
+      const program = document.getElementById('stu-program').value;
+      const password = document.getElementById('stu-pass').value.trim();
+      if (!name || !password || (!rollNo && !phone && !email)) {
+        showToast('Name, Password, and Roll No / Phone / Email are required.', 'error');
+        return;
+      }
+      if (editingStudentId) {
+        const s = db.accounts.find((a) => a.id === editingStudentId);
+        if (s) Object.assign(s, { name, rollNo, phone, email, program, password });
+        editingStudentId = null;
+        showToast('Student account updated!');
+      } else {
+        db.accounts.push({ id: 'stu-' + Date.now(), name, rollNo, phone, email, program, semester: 'Semester 1', password, role: 'student' });
+        showToast('New student account added!');
+      }
+      saveState();
+      renderNav();
+      renderContent();
+    }
+
+    function editStudent(id) {
+      editingStudentId = id;
+      renderContent();
+    }
+
+    function deleteStudent(id) {
+      db.accounts = db.accounts.filter((a) => a.id !== id);
+      saveState();
+      renderNav();
+      renderContent();
+      showToast('Student account deleted.', 'info');
+    }
+
+    function renderStudents() {
+      const q = studentSearchQuery.trim().toLowerCase();
+      const students = db.accounts.filter((a) => {
+        if (a.role !== 'student') return false;
+        if (!q) return true;
+        return (a.name || '').toLowerCase().includes(q) ||
+          (a.rollNo || '').toLowerCase().includes(q) ||
+          (a.email || '').toLowerCase().includes(q) ||
+          (a.phone || '').toLowerCase().includes(q);
+      });
+      const ed = editingStudentId ? db.accounts.find((a) => a.id === editingStudentId) : null;
+
+      return `
+        <div class="space-y-6">
+          <form onsubmit="saveStudentAccount(event)" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="font-bold flex items-center gap-2"><i data-lucide="user-plus" class="w-5 h-5 text-emerald-500"></i> ${ed ? 'Edit Student Account' : 'Add New Student Account'}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <input id="stu-name" required type="text" placeholder="Full Name *" value="${ed ? escapeHtml(ed.name) : ''}" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              <input id="stu-roll" type="text" placeholder="Roll No (e.g. AD-26035)" value="${ed ? escapeHtml(ed.rollNo) : ''}" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              <input id="stu-phone" type="text" placeholder="Phone Number" value="${ed ? escapeHtml(ed.phone) : ''}" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              <input id="stu-email" type="email" placeholder="Email Address" value="${ed ? escapeHtml(ed.email) : ''}" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              <select id="stu-program" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+                <option value="ADP CS" ${ed && ed.program === 'ADP CS' ? 'selected' : ''}>ADP CS</option>
+                <option value="ADP English" ${ed && ed.program === 'ADP English' ? 'selected' : ''}>ADP English</option>
+              </select>
+              <input id="stu-pass" required type="text" placeholder="Password *" value="${ed ? escapeHtml(ed.password) : ''}" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+            <div class="flex gap-2">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">${ed ? 'Update Student' : 'Add Student'}</button>
+              ${ed ? `<button type="button" onclick="editingStudentId=null; renderContent();" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm">Cancel</button>` : ''}
+            </div>
+          </form>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+              <h3 class="font-bold">Student Accounts (${students.length})</h3>
+              <div class="relative w-full sm:w-64">
+                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+                <input type="text" placeholder="Search name, roll no, email..." value="${escapeHtml(studentSearchQuery)}"
+                  oninput="studentSearchQuery=this.value; renderContent();"
+                  class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="uppercase border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                  <tr>
+                    <th class="py-2.5 px-2">Roll No</th>
+                    <th class="py-2.5 px-2">Name</th>
+                    <th class="py-2.5 px-2">Program</th>
+                    <th class="py-2.5 px-2">Phone</th>
+                    <th class="py-2.5 px-2">Email</th>
+                    <th class="py-2.5 px-2">Password</th>
+                    <th class="py-2.5 px-2 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  ${students.map((s) => `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <td class="py-2.5 px-2 font-mono font-semibold whitespace-nowrap">${escapeHtml(s.rollNo)}</td>
+                      <td class="py-2.5 px-2 font-semibold">${escapeHtml(s.name)}</td>
+                      <td class="py-2.5 px-2 whitespace-nowrap">${escapeHtml(s.program || 'ADP')}</td>
+                      <td class="py-2.5 px-2 font-mono whitespace-nowrap">${escapeHtml(s.phone || '-')}</td>
+                      <td class="py-2.5 px-2">${escapeHtml(s.email || '-')}</td>
+                      <td class="py-2.5 px-2 font-mono font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(s.password)}</td>
+                      <td class="py-2.5 px-2 text-right whitespace-nowrap space-x-1">
+                        <button onclick="editStudent('${s.id}')" class="p-1.5 rounded-lg text-indigo-500 hover:bg-indigo-500/10" title="Edit"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                        <button onclick="deleteStudent('${s.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                      </td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // Initialize icons on page load
+    window.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+  </script>
+</body>
+</html>
